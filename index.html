@@ -162,7 +162,22 @@
     }
     @media (max-width: 920px) {
       .container { grid-template-columns: 1fr; }
-      .sidebar { order: -1; }
+      .sidebar { position: static; top: auto; order: -1; }
+      .q-map { grid-template-columns: repeat(10, 1fr); max-height: 160px; }
+    }
+    @media (max-width: 640px) {
+      header { position: static; }
+      .q-map { grid-template-columns: repeat(6, 1fr); }
+    }
+    .toggle-map-btn {
+      width: 100%;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      display: none;
+    }
+    @media (max-width: 920px) {
+      .toggle-map-btn { display: block; }
+      .q-map.collapsed { display: none; }
     }
 
     .card {
@@ -507,7 +522,8 @@
           <div class="progress-fill" id="progressFill"></div>
         </div>
 
-        <div class="q-map" id="qMap"></div>
+        <button class="toggle-map-btn" id="toggleMapBtn">Hiện / Ẩn bảng chọn câu</button>
+        <div class="q-map collapsed" id="qMap"></div>
 
         <div class="sidebar-actions">
           <button class="btn-primary" id="submitExamBtn" style="display:none;">Nộp bài & Chấm điểm</button>
@@ -2601,6 +2617,10 @@ const QUESTION_DIAGRAMS = {
     }
 
     // Event listeners
+    document.getElementById("toggleMapBtn").onclick = () => {
+      document.getElementById("qMap").classList.toggle("collapsed");
+    };
+
     document.getElementById("modeSelect").onchange = (e) => {
       const deck = getDeck();
       deck.mode = e.target.value;
