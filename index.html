@@ -285,17 +285,29 @@
     }
 
     .explain {
-      margin-top: 11px;
-      padding: 10px 13px;
-      border-radius: 8px;
+      margin-top: 12px;
+      padding: 13px 15px;
+      border-radius: 10px;
       background: var(--surface-2);
       border-left: 4px solid var(--primary);
-      font-size: 0.87rem;
+      font-size: 0.89rem;
+      line-height: 1.65;
       display: none;
     }
     .explain.show { display: block; }
     .explain.ok { border-left-color: var(--success); }
     .explain.bad { border-left-color: var(--danger); }
+    .explain-head {
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+    .explain-body {
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      color: var(--text);
+    }
+    .explain-body b { color: var(--primary); }
     .slide-ref {
       display: inline-block;
       margin-top: 3px;
@@ -2254,6 +2266,524 @@ const QUESTION_DIAGRAMS = {
 
 </script>
   <script>
+// Giải thích chi tiết bản chất kỹ thuật & mẹo nhớ đi thi cho toàn bộ 120 câu hỏi (4 Bộ Đề)
+const DETAILED_EXPLANATIONS = {
+  // ================= ĐỀ 1 (1-1 đến 1-30) =================
+  "1-1": `<b>• Bản chất:</b> Tự động hóa hệ thống lạnh là trang bị các khí cụ/thiết bị tự động (cảm biến, rơle, van điện từ, van tiết lưu...) giúp hệ thống tự vận hành từng phần một cách chắc chắn, an toàn, tin cậy cao mà không cần công nhân trực tiếp đóng/mở bằng tay.<br/>
+<b>• Loại trừ đáp án sai:</b> Không phải thay máy nén cơ bằng máy nén điện tử, cũng không chỉ dùng để ngắt điện chập cháy hay chỉ để hiển thị cho công nhân chỉnh tay.`,
+
+  "1-2": `<b>• Nguyên tắc thiết kế:</b> Phụ tải lạnh thực tế thay đổi liên tục theo mùa, giờ trong ngày và lượng hàng nhập kho. Vì vậy khi thiết kế phải chọn công suất thiết bị theo <b>phụ tải lạnh lớn nhất</b> ở <b>chế độ vận hành không thuận lợi nhất</b> (trời nóng nhất, nhập hàng nhiều nhất) để hệ thống luôn kéo đủ nhiệt.<br/>
+<b>• Hệ quả quan trọng:</b> Do thiết kế theo cực đại nên đa số thời gian vận hành bình thường hệ thống sẽ bị thừa công suất → đó chính là lý do ở Chương II phải có các phương pháp điều chỉnh năng suất lạnh.`,
+
+  "1-3": `<b>• Hai nhóm nhiệm vụ cốt lõi:</b><br/>
+1) <i>Điều khiển quá trình làm việc:</i> duy trì chế độ vận hành tối ưu (nhiệt độ, độ ẩm, áp suất ổn định), tiết kiệm năng lượng và giảm tổn hao khối lượng/chất lượng sản phẩm trong kho lạnh.<br/>
+2) <i>Bảo vệ an toàn:</i> ngăn thiết bị rơi vào chế độ nguy hiểm (áp suất đẩy quá cao, hút quá thấp, mất áp dầu, ngập lỏng, đóng băng...).`,
+
+  "1-4": `<b>• Cơ chế mạch kín (Closed Loop):</b> Đại lượng ra X (như nhiệt độ buồng lạnh) được cảm biến đo liên tục và đưa tín hiệu <b>phản hồi (feedback)</b> về phần tử so sánh. Nếu X lệch khỏi giá trị đặt (ĐT), bộ điều chỉnh xuất tín hiệu tác động lên cơ cấu chấp hành (van, máy nén) để kéo X về đúng giới hạn yêu cầu.<br/>
+<b>• Mẹo nhớ:</b> Cứ thấy có đường <b>Phản hồi (Feedback)</b> quay ngược từ đầu ra về đầu vào là <b>mạch kín</b>.`,
+
+  "1-5": `<b>• Cơ chế mạch hở (Open Loop):</b> Không có đường tín hiệu phản hồi từ đầu ra X về bộ điều khiển (ví dụ: người vận hành chỉnh độ mở van tiết lưu tay cho bể đá).<br/>
+<b>• Nhược điểm:</b> Khi nhiễu bên ngoài thay đổi (Z₁ thời tiết nóng hơn, Z₂ cho thêm khuôn đá vào), hệ thống không tự biết để hiệu chỉnh → người vận hành phải tự dự báo nhiễu để chỉnh trước, độ chính xác kém hơn mạch kín.`,
+
+  "1-6": `<b>• Phân tích sơ đồ Slide 8:</b> Đối tượng điều chỉnh O là buồng lạnh cách nhiệt; đại lượng ra X là nhiệt độ buồng t₀*. Rơle nhiệt độ buồng (TC) cảm nhận t₀* (tín hiệu phản hồi X_PH) rồi đóng/ngắt van điện từ (VĐT) để điều tiết lượng môi chất Y vào dàn lạnh.<br/>
+<b>• Kết luận:</b> Có tín hiệu phản hồi khép kín từ nhiệt độ buồng về thiết bị điều khiển → <b>Mạch điều chỉnh kín</b>.`,
+
+  "1-7": `<b>• Lý do cốt lõi:</b> Máy nén luôn được chọn theo tải lạnh lớn nhất (chế độ khắc nghiệt nhất), nên phần lớn thời gian vận hành thực tế tải lạnh nhỏ hơn thiết kế → máy bị thừa năng suất.<br/>
+<b>• Nếu không điều chỉnh NSL:</b> Gây lãng phí điện năng, nhiệt độ buồng dao động mạnh, số lần khởi động tăng làm mòn cơ cấu truyền động, và nguy hiểm nhất là môi chất không bay hơi hết gây lỏng cuốn về máy nén (va đập thủy lực).`,
+
+  "1-8": `<b>• Bốn nội dung của TĐH máy nén (Slide 24):</b><br/>
+1) Điều chỉnh tự động năng suất lạnh (NSL).<br/>
+2) Điều khiển động cơ máy nén (khởi động, dừng, đổi tốc độ).<br/>
+3) Bảo vệ máy nén khỏi các chế độ nguy hiểm (HP, LP, OP, nhiệt độ...).<br/>
+4) Báo hiệu chế độ dừng/chạy và báo động khi gặp sự cố.<br/>
+<b>• Ghi nhớ:</b> Máy nén là "trái tim" quyết định NSL, điện năng tiêu thụ, tuổi thọ và độ an toàn của cả hệ thống.`,
+
+  "1-9": `<b>• 5 phương pháp điều chỉnh NSL máy nén pittông (Slide 27):</b><br/>
+1) Đóng ngắt máy nén "ON–OFF".<br/>
+2) Tiết lưu hơi hút.<br/>
+3) Bypass tự động (xả hơi nóng từ đường đẩy về đường hút).<br/>
+4) Vô hiệu hóa từng xilanh hoặc từng cụm xilanh (theo bậc).<br/>
+5) Thay đổi tốc độ vòng quay trục khuỷu máy nén (đai, Dahlander, biến tần).`,
+
+  "1-10": `<b>• Nguyên lý Bypass trực tiếp (Slide 36):</b> Khi tải lạnh giảm → lượng hơi sinh ra ở dàn bay hơi ít đi → áp suất hơi hút giảm xuống dưới mức đặt.<br/>
+<b>• Tác động của van ổn áp PC:</b> Van PC cảm nhận áp suất đường hút giảm sẽ tự động mở ra, xả một phần hơi nóng từ đầu đẩy quay ngược về đầu hút để bù lưu lượng, giữ áp suất hút không tụt quá thấp.`,
+
+  "1-11": `<b>• Vì sao hỏng dầu & mòn chi tiết?</b> Hơi từ đầu đẩy máy nén có nhiệt độ rất cao; khi xả thẳng về đầu hút sẽ hòa trộn làm <b>nhiệt độ hơi hút tăng mạnh</b> → sau quá trình nén, <b>nhiệt độ cuối tầm nén tăng vọt</b>.<br/>
+<b>• Hậu quả:</b> Nhiệt độ quá cao làm dầu bôi trơn bị biến chất/lão hóa nhanh, mất khả năng bôi trơn khiến piston, xéc-măng và các chi tiết ma sát nhanh mài mòn.`,
+
+  "1-12": `<b>• Hai cách khắc phục quá nhiệt khi xả Bypass:</b><br/>
+1) <i>Phun lỏng trực tiếp vào đường hút (Slide 37–38):</i> dùng van tiết lưu phụ phun lỏng làm mát hơi hút.<br/>
+2) <i>Xả hơi nén về trước dàn bay hơi (Slide 40):</i> hơi nóng trộn với lỏng qua dàn bay hơi, độ quá nhiệt hơi hút được van tiết lưu chính kiểm soát, đồng thời giữ tốc độ môi chất đủ lớn để <b>cuốn dầu về máy nén</b>.`,
+
+  "1-13": `<b>• Hai cơ cấu vô hiệu hóa xilanh trên máy nén pittông:</b><br/>
+1) <i>Khóa đường hút (hãng Carrier):</i> dùng van solenoid cho áp suất đẩy ép đóng đường hút vào cụm xilanh → không có gas vào để nén.<br/>
+2) <i>Nâng van hút kiểu vòng (Mycom, Grasso, York, Trane):</i> dùng áp lực dầu + van điện từ nâng lá van hút mở liên tục → piston đi lên đẩy gas ngược lại khoang hút, không nén được.`,
+
+  "1-14": `<b>• Lưu ý sửa lỗi đề cương cũ:</b> Nhiều bản đề cương sinh viên ghi nhầm CAT là "thiết bị chấp hành". Thực tế trong giáo trình tiếng Việt, <b>CAT = Chuỗi An Toàn</b>.<br/>
+<b>• Bản chất:</b> Mọi rơle bảo vệ (HPC, LPC, PDC dầu, rơle nhiệt độ, mức lỏng tràn...) đều đấu nối tiếp vào chuỗi an toàn CAT; chỉ cần 1 rơle tác động là ngắt mạch điều khiển dừng máy nén ngay lập tức.`,
+
+  "1-15": `<b>• Vị trí bắt buộc của HPC:</b> Phải lắp <b>TRƯỚC van chặn đầu đẩy</b> (tức là giữa nắp xilanh máy nén và van chặn đẩy).<br/>
+<b>• Lý do sống còn:</b> Nếu công nhân vận hành quên mở van chặn đầu đẩy khi khởi động máy nén, áp suất trong đầu đẩy tăng vọt cực nhanh. Nhờ lắp trước van chặn nên HPC cảm nhận được áp cao và ngắt máy nén kịp thời, tránh nổ đầu đẩy/hỏng máy.`,
+
+  "1-16": `<b>• Vị trí lắp LPC:</b> Lắp <b>SAU van chặn đầu hút</b> (phía đi vào máy nén, giữa van chặn hút và máy nén).<br/>
+<b>• Tác dụng:</b> Bảo vệ máy nén không chạy ở áp suất hút quá thấp (chân không) do thiếu gas, tắc phin/van tiết lưu, hoặc quên mở van chặn hút — đồng thời tránh hút lọt không khí ẩm vào hệ thống và tránh hỏng bôi trơn.`,
+
+  "1-17": `<b>• Công thức hiệu áp suất dầu:</b> ΔP_oil = p_oil − p₀.<br/>
+Trong đó <b>p_oil</b> là áp suất đầu đẩy bơm dầu, còn <b>p₀</b> là áp suất hút (áp suất trong các-te máy nén).<br/>
+<b>• Tại sao phải lấy HIỆU áp chứ không lấy riêng p_oil?</b> Vì bơm dầu hút dầu từ trong các-te đang có áp suất p₀. Muốn dầu chảy đi bôi trơn các ổ trục thì áp suất bơm tạo ra phải thắng được áp suất các-te một độ chênh ΔP_oil đủ lớn.`,
+
+  "1-18": `<b>• Phân biệt 2 chế độ bảo vệ (Slide 69):</b><br/>
+- <i>Hệ thống tác động một lần (Manual Reset):</i> khi sự cố xảy ra (như quá áp HPC, mất áp dầu OP), máy nén dừng hẳn và <b>không tự chạy lại</b> dù thông số đã trở về bình thường. Công nhân phải kiểm tra nguyên nhân, khắc phục rồi ấn nút reset mới chạy lại được.<br/>
+- <i>Hệ thống tự động đóng mạch (Auto Reset):</i> khi thông số hết nguy hiểm thì mạch tự đóng chạy lại.`,
+
+  "1-19": `<b>• Ba mục đích của TĐH thiết bị ngưng tụ (Slide 85):</b><br/>
+1) Duy trì nhiệt độ và áp suất ngưng tụ ổn định trong khoảng tối ưu.<br/>
+2) Tiết kiệm nước giải nhiệt và điện năng cho bơm/quạt giải nhiệt.<br/>
+3) Bảo vệ thiết bị ngưng tụ và toàn hệ thống lạnh tránh chế độ nguy hiểm (quá áp hoặc áp quá thấp).`,
+
+  "1-20": `<b>• Nguyên lý van điều chỉnh nước bình ngưng (Slide 20, 94):</b> Đây là van điều chỉnh liên tục, tự cung cấp năng lượng.<br/>
+- Lấy tín hiệu áp suất ngưng tụ p_k dẫn vào hộp xếp (bellows).<br/>
+- Khi p_k tăng → hộp xếp giãn ra đẩy kim van mở to → nước giải nhiệt vào nhiều hơn để hạ p_k.<br/>
+- Khi p_k giảm → lò xo đẩy kim van khép bớt → giảm lượng nước để tiết kiệm nước và giữ p_k ổn định.`,
+
+  "1-21": `<b>• Cấu tạo & nguyên lý Bypass nước tuần hoàn (Slide 97–99):</b><br/>
+- Lắp van 3 ngả trên đường nước nóng ra khỏi bình ngưng (t_W2) dẫn lên tháp giải nhiệt; nhánh thứ 3 là đường <b>Bypass nối tắt về trước bơm nước</b>.<br/>
+- Đầu cảm nhiệt đặt trên đường nước <b>vào bình ngưng (t_W1)</b>. Khi trời lạnh hoặc non tải làm t_W1 quá thấp, van mở cho một phần nước nóng t_W2 đi tắt về bơm hòa trộn để giữ t_W1 không bị lạnh quá mức.`,
+
+  "1-22": `<b>• Nguyên lý chung của ALCO và Danfoss KVR (Slide 106, 108):</b><br/>
+- Khi trời lạnh hoặc tải thấp, dàn ngưng giải nhiệt quá mạnh làm áp suất ngưng tụ p_k tụt xuống thấp → chênh áp qua van tiết lưu không đủ cấp dịch.<br/>
+- Cả 2 phương pháp đều làm <b>ứ đọng (ngập) lỏng một phần dàn ngưng</b> → giảm diện tích trao đổi nhiệt hữu ích của dàn ngưng → nhiệt độ và áp suất ngưng tụ tăng trở lại mức yêu cầu.`,
+
+  "1-23": `<b>• Tại sao KVR một mình chưa đủ?</b> Van KVR đặt giữa dàn ngưng và bình chứa nên chỉ giữ được áp suất trong <b>dàn ngưng</b>; còn bình chứa cao áp (BCCA) nếu đặt ngoài trời vào mùa đông quá lạnh sẽ bị tụt áp suất hơi bão hòa xuống thấp, không đủ áp đẩy lỏng qua van tiết lưu.<br/>
+<b>• Vai trò van NRD:</b> Mở cho hơi nóng từ đầu đẩy đi thẳng vào bình chứa khi chênh áp đầu đẩy và bình chứa đạt 0,5 ÷ 1 bar, giúp giữ áp suất bình chứa ổn định.`,
+
+  "1-24": `<b>• Cảnh báo bẫy đề cương cũ (Câu 10):</b> Đề cương khóa trước viết nhầm rằng van cân bằng trong "không cần bóng cảm biến". Điều này <b>SAI hoàn toàn</b>!<br/>
+<b>• Bản chất đúng (Slide 127 & 130):</b> Cả van tiết lưu nhiệt cân bằng trong và cân bằng ngoài ĐỀU là van tiết lưu <b>nhiệt</b> (TXV), đều có <b>bầu cảm nhiệt gắn trên ống hơi ra khỏi dàn bay hơi</b> để đo độ quá nhiệt và điều chỉnh lưu lượng lỏng.`,
+
+  "1-25": `<b>• Điểm khác nhau duy nhất giữa cân bằng trong và cân bằng ngoài:</b><br/>
+- <i>Cân bằng trong:</i> Phía dưới màng đàn hồi thông trực tiếp với cửa ra của van → chịu áp suất bay hơi đầu vào dàn (p₀).<br/>
+- <i>Cân bằng ngoài:</i> Có <b>tấm chặn (14)</b> ngăn không cho p₀ tác động dưới màng, và có thêm <b>ống cân bằng ngoài (13)</b> nối tới đường hút gần đầu máy nén để lấy áp suất hút p_h đưa vào phía dưới màng → bù được tổn thất áp suất lớn qua dàn bay hơi.`,
+
+  "1-26": `<b>• Công thức chuẩn (Slide 142):</b> Δp = p_k − (p₀ + Δp₁ + Δp₂ + Δp₃ + Δp₄ + Δp₅).<br/>
+- p_k: áp suất ngưng tụ; p₀: áp suất bay hơi.<br/>
+- Δp₁: tổn thất đường lỏng; Δp₂: tổn thất phin lọc/mắt gas/van chặn; Δp₃: tổn thất cột lỏng đứng Δh; Δp₄ ≈ 0,5 bar (đầu chia lỏng); Δp₅ ≈ 0,5 bar (ống góp chia lỏng).<br/>
+<b>• Ý nghĩa:</b> Δp càng lớn thì cùng 1 cỡ lỗ van sẽ phun được lưu lượng lỏng càng lớn.`,
+
+  "1-27": `<b>• Quy trình 5 thông số chọn van tiết lưu Danfoss (Slide 144–153):</b><br/>
+1) Môi chất lạnh (R22, R134a, R407C, R404A...) để chọn đúng bảng catalog.<br/>
+2) Năng suất lạnh yêu cầu Q₀ (kW).<br/>
+3) Nhiệt độ bay hơi t₀ (°C).<br/>
+4) Độ giáng áp thực tế qua van Δp (bar).<br/>
+5) Độ quá lạnh lỏng Δt_ql (K) để hiệu chỉnh Q₀ nếu Δt_ql ≠ 4 K.`,
+
+  "1-28": `<b>• Vị trí chuẩn:</b> Van điện từ cấp dịch (SV) luôn lắp <b>TRƯỚC van tiết lưu</b> (trên đường lỏng cao áp).<br/>
+<b>• 3 lý do kỹ thuật:</b><br/>
+1) Ngắt lỏng dứt điểm ở phía cao áp, tránh hiện tượng lỏng sôi/tổn thất nhiệt sau tiết lưu.<br/>
+2) Đặt ở ngoài kho lạnh (nhiệt độ bình thường), dễ đi dây điện, tránh ẩm/đóng băng cuộn coil và dễ bảo dưỡng.<br/>
+3) Dễ kiểm tra, vệ sinh lưới lọc và orifice của van tiết lưu.`,
+
+  "1-29": `<b>• Nguyên lý van điện từ cấp dịch (loại thường đóng NC):</b><br/>
+- Cấu tạo gồm cuộn dây điện (coil), lõi sắt từ, lò xo, thân van và màng/piston đóng mở.<br/>
+- Khi <b>cấp điện</b> → từ trường hút lõi sắt lên → van mở cho lỏng đi qua.<br/>
+- Khi <b>mất điện</b> → mất lực từ, lò xo đẩy lõi xuống → van đóng kín ngắt dòng lỏng (an toàn tuyệt đối khi mất điện lưới!).`,
+
+  "1-30": `<b>• Nguyên lý cấp lỏng bình bay hơi NH₃ bằng rơle mức lỏng LC (Slide 157, 188):</b><br/>
+- Lắp van điện từ (1) trước van tiết lưu tay (5).<br/>
+- Khi môi chất bay hơi làm mức lỏng trong bình hạ xuống dưới ngưỡng đặt → phao LC hạ xuống đóng tiếp điểm → mở van điện từ cấp thêm lỏng vào bình.<br/>
+- Khi mức lỏng dâng lên đủ cao → LC ngắt điện → van điện từ đóng ngừng cấp lỏng.`,
+
+  // ================= ĐỀ 2 (2-1 đến 2-30) =================
+  "2-1": `<b>• Vai trò từng phần tử trong bộ điều chỉnh (Slide 5–6):</b><br/>
+- <b>CB (Cảm biến):</b> đo đại lượng ra X tạo tín hiệu X_CB.<br/>
+- <b>ĐT (Định trị):</b> đặt giá trị mong muốn X_ĐT (set point).<br/>
+- <b>SS (So sánh):</b> tính sai số ΔX = X_CB − X_ĐT.<br/>
+- <b>ĐC (Điều chỉnh):</b> xử lý sai số ΔX và xuất tín hiệu X_ĐC điều khiển cơ cấu chấp hành.`,
+
+  "2-2": `<b>• Ví dụ chuẩn về Phản hồi (Slide 10):</b> Đầu cảm biến gắn ở cuối dàn bay hơi đo nhiệt độ hơi hút (đại lượng được điều chỉnh), truyền tín hiệu áp suất qua ống mao về hộp xếp/màng đàn hồi của van tiết lưu để tự điều chỉnh độ mở kim van.<br/>
+<b>• Ghi nhớ:</b> Không nhất thiết phải dùng dây điện mới là phản hồi; tín hiệu áp suất hơi trong ống mao cũng là một hệ thống phản hồi cơ học kinh điển.`,
+
+  "2-3": `<b>• Phân loại 3 nguồn năng lượng điều khiển (Slide 12):</b><br/>
+1) <i>Điện – điện tử:</i> cảm biến/truyền tín hiệu bằng linh kiện bán dẫn, nhưng <b>nguồn năng lượng cung cấp vẫn là điện</b>.<br/>
+2) <i>Khí nén (Pneumatic):</i> dùng áp suất khí nén tạo lực tác động van.<br/>
+3) <i>Tự cung cấp năng lượng:</i> lấy lực từ chính tác nhân bị điều khiển (van nước bình ngưng, van tiết lưu nhiệt).`,
+
+  "2-4": `<b>• Đọc biểu đồ điều khiển theo bước 3 cụm chiller (Slide 17, t_nv đặt = 8°C):</b><br/>
+- Chiều nhiệt độ <b>tăng</b> (tải tăng): 8,5°C → chạy tổ I; <b>9,0°C → khởi động thêm tổ II (I + II cùng chạy)</b>; 9,5°C → khởi động thêm tổ III (cả 3 chạy).<br/>
+- Nhờ chia cấp mỗi 0,5°C nên tránh được hiện tượng công suất nhảy vọt đột ngột từ 0% lên 100%.`,
+
+  "2-5": `<b>• Chiều nhiệt độ giảm của hệ 3 cụm chiller (Slide 17, t_nv đặt = 8°C):</b><br/>
+- Giảm xuống 7,5°C → dừng tổ III (còn I + II).<br/>
+- Giảm xuống <b>7,0°C → dừng tiếp tổ II (chỉ còn tổ I chạy)</b>.<br/>
+- Giảm xuống 6,5°C → dừng nốt tổ I.<br/>
+<b>• Nhận xét:</b> Tổng vùng dao động (vi sai) từ 6,5°C đến 9,5°C là 3°C, khá lớn do phải đi qua từng bậc.`,
+
+  "2-6": `<b>• Đánh giá điều khiển theo bước (Slide 18):</b><br/>
+- <i>Ưu điểm:</i> Tránh thay đổi công suất quá đột ngột, phù hợp hệ thống lớn nhiều máy.<br/>
+- <i>Nhược điểm:</i> (1) Các máy làm việc không đều nhau (máy I chạy nhiều nhất, máy III ít nhất → phải chuyển mạch đổi vai trò); (2) Biên độ dao động (vi sai) của biến điều khiển tương đối lớn do phải qua từng cấp.`,
+
+  "2-7": `<b>• Câu hỏi hay ra thi tự luận & trắc nghiệm (Slide 26):</b><br/>
+- Phòng đủ lạnh → chênh nhiệt độ giữa không khí phòng và môi chất nhỏ đi → quá trình trao đổi nhiệt trên dàn lạnh giảm mạnh.<br/>
+- Nếu máy nén vẫn chạy 100% thì môi chất lỏng phun vào dàn bay hơi không kịp hóa hơi hết → lỏng bị cuốn về đường hút vào xilanh máy nén. Do chất lỏng không chịu nén nên gây <b>va đập thủy lực</b> (gãy tay biên, vỡ van, hỏng máy nén).`,
+
+  "2-8": `<b>• Căn cứ chọn phương pháp điều chỉnh NSL (Slide 28):</b> Phụ thuộc vào 5 yếu tố kỹ thuật: tính chất đối tượng làm lạnh, độ chính xác nhiệt độ cần duy trì, kiểu loại máy nén, phương pháp truyền động và đặc điểm cấu tạo máy nén.<br/>
+- Màu sơn vỏ máy hoàn toàn không liên quan đến nguyên lý điều chỉnh năng suất lạnh.`,
+
+  "2-9": `<b>• So sánh On-Off trực tiếp vs gián tiếp (Slide 30–32):</b><br/>
+- <i>Trực tiếp (Slide 31):</i> Rơle nhiệt độ TC ngắt thẳng cuộn hút contactor dừng máy nén.<br/>
+- <i>Gián tiếp / Rút gas (Slide 32):</i> TC chỉ ngắt van điện từ SV ngừng cấp lỏng. Máy nén vẫn chạy hút kiệt gas trong dàn bay hơi cho đến khi áp suất hút giảm xuống ngưỡng đặt thì rơle áp suất thấp LP mới ngắt máy nén → chống ngập lỏng khi khởi động lại.`,
+
+  "2-10": `<b>• Phân tích công thức Slide 33–34:</b> Q₀ = λ · (V_lt / v₁) · q₀.<br/>
+- Tiết lưu hơi hút không thay đổi kích thước xilanh (d, s, z) hay tốc độ (n) nên V_lt không đổi.<br/>
+- Van ổn áp PC bóp đường hút làm áp suất hút vào máy nén giảm từ p₀ xuống p_h → hơi bị giãn loãng nên thể tích riêng v₁ tăng lên, đồng thời tỷ số nén p_k/p_h tăng làm hệ số cấp λ giảm → lưu lượng m giảm → Q₀ giảm (nhưng tốn công nén hơn nên COP giảm).`,
+
+  "2-11": `<b>• Xả hơi từ bình chứa cao áp (BCCA) về đường hút (Slide 39):</b><br/>
+- Hơi ở đỉnh BCCA là hơi bão hòa có nhiệt độ bằng nhiệt độ ngưng tụ t_k (thấp hơn nhiều so với hơi quá nhiệt nóng rực ở đầu đẩy máy nén).<br/>
+- Nhờ đó tiết kiệm được cụm van tiết lưu phun lỏng làm mát. Tuy nhiên nếu xả về quá nhiều thì nhiệt độ cuối tầm nén vẫn bị đẩy lên cao.`,
+
+  "2-12": `<b>• Nguyên lý xả ngược trong đầu xilanh (Slide 41–42):</b><br/>
+- Mở van điện từ thông trực tiếp khoang nén và khoang hút ngay trong đầu xilanh → hơi nén vòng ngược lại khoang hút, piston chạy không tải.<br/>
+- Ứng dụng kép: vừa để điều chỉnh giảm tải theo bậc, vừa dùng để <b>giảm tải khi khởi động máy nén</b> (giảm dòng khởi động). Nhược điểm là vẫn còn tổn thất ma sát cơ khí.`,
+
+  "2-13": `<b>• Phân biệt 2 trạng thái khóa đường hút Carrier (Slide 44–45):</b><br/>
+- <i>Giảm tải (Unloaded):</i> Mở van solenoid → dẫn hơi áp cao từ đầu đẩy ép lên đỉnh van giảm tải → đóng kín cửa hút vào xilanh.<br/>
+- <i>Tăng tải (Loaded):</i> Đóng van solenoid → ngắt áp suất đầu đẩy → không còn lực ép lên đỉnh van → lò xo đẩy van giảm tải mở ra cho hơi môi chất vào xilanh hút và nén bình thường.`,
+
+  "2-14": `<b>• Cơ cấu nâng van hút hãng Grasso (Slide 50):</b><br/>
+- Khi <b>chưa cấp dầu</b> (lúc máy nén mới bắt đầu quay, áp suất bơm dầu chưa lên), lò xo đẩy cánh tay đòn 1 xuống làm cơ cấu 7 nâng vòng van hút lên → <b>vô hiệu hóa xilanh (chạy không tải)</b>.<br/>
+- Thiết kế này cực thông minh vì giúp máy nén luôn khởi động ở trạng thái nhẹ tải, giảm dòng khởi động cho động cơ.`,
+
+  "2-15": `<b>• Thay đổi vòng quay qua bánh đai (Slide 58–59):</b><br/>
+- <i>Ưu điểm:</i> Đơn giản, dễ tính toán (Q₀đc = Q₀ · n_đc / n).<br/>
+- <i>Nhược điểm:</i> Chỉ áp dụng được cho <b>máy nén hở truyền động đai</b> (không dùng được cho máy nén kín/nửa kín); bộ phận đổi tốc độ cồng kềnh, tháo lắp dây đai/puly phức tạp và không tự động linh hoạt được.`,
+
+  "2-16": `<b>• Động cơ Dahlander (Slide 60–62):</b><br/>
+- Là động cơ không đồng bộ có cuộn dây đặc biệt cho phép chuyển đổi sơ đồ đấu dây (Δ ↔ YY) để thay đổi số cặp cực p theo tỷ lệ 2:1.<br/>
+- Cho phép điều chỉnh NSL máy nén theo <b>2 cấp (0 – 50 – 100%)</b> hoặc <b>3 cấp (0 – 25 – 50 – 100%)</b> khi kết hợp thêm cuộn dây riêng.`,
+
+  "2-17": `<b>• Biến tần (Inverter – Slide 63):</b><br/>
+- Thay đổi tần số f cấp cho động cơ → thay đổi tốc độ vòng quay n một cách <b>vô cấp</b>.<br/>
+- <i>Ưu điểm lớn nhất:</i> Công suất điện tiêu thụ giảm mạnh theo số vòng quay (khác với bypass hay tiết lưu hơi hút vẫn tốn gần như đủ điện khi non tải) và khởi động êm, giữ nhiệt độ phòng cực kỳ ổn định.`,
+
+  "2-18": `<b>• Bảo vệ nhiệt độ đầu đẩy t_đ (Slide 79):</b><br/>
+- Khi t_đ vượt quá giới hạn cho phép sẽ làm phân hủy/giảm chất lượng dầu bôi trơn và hỏng van đẩy.<br/>
+- Thiết bị: Rơle nhiệt độ có đầu cảm biến đặt trên <b>nắp xilanh hoặc cụm xilanh</b>, áp dụng cho máy nén cỡ trung và cỡ lớn.`,
+
+  "2-19": `<b>• Bảo vệ nhiệt độ dầu các-te & ổ đỡ (Slide 80–82):</b><br/>
+- Dầu quá nóng (> 60°C) sẽ giảm độ nhớt và khả năng bôi trơn; ổ đỡ thiếu dầu hoặc tắc đường dầu sẽ nóng lên rất nhanh gây cháy trục.<br/>
+- Dùng rơle nhiệt độ hoặc cảm biến bán dẫn <b>PTC thermistor</b> (như module bảo vệ Bitzer SE-B1: khi nhiệt độ vượt ngưỡng, điện trở PTC tăng vọt làm module ngắt tiếp điểm bảo vệ máy nén).`,
+
+  "2-20": `<b>• Bảo vệ nhiệt độ cuộn dây động cơ (Slide 83):</b><br/>
+- Giới hạn bảo vệ: <b>< 130°C</b> (khi quá tải, mất pha, lệch pha).<br/>
+- Áp dụng cho <b>máy nén kín và nửa kín</b> (vì động cơ nằm chung vỏ với máy nén, được làm mát bằng hơi môi chất hút về nên cần rơle nhiệt/Klixon gắn sát cuộn dây để bảo vệ trực tiếp).`,
+
+  "2-21": `<b>• Các dạng bảo vệ máy nén khác (Slide 84):</b><br/>
+- Ngoài áp suất (HP, LP), hiệu áp dầu (OP) và nhiệt độ, máy nén điện 3 pha còn cần: bảo vệ <b>mất pha & đối xứng pha</b>, <b>quá tải dòng điện</b>, <b>bảo vệ chiều quay</b> (đặc biệt quan trọng với máy nén trục vít/xoắn ốc không được phép quay ngược) và <b>chống khởi động nhiều lần</b> (rơle thời gian chống đóng cắt liên tục).`,
+
+  "2-22": `<b>• Phân loại 3 nhóm thiết bị ngưng tụ chính (Slide 87–89):</b><br/>
+1) Bình ngưng giải nhiệt bằng nước (ống vỏ nằm ngang/đứng).<br/>
+2) Tháp ngưng tụ bay hơi (giải nhiệt bằng nước kết hợp với gió).<br/>
+3) Dàn ngưng giải nhiệt bằng gió (ống đồng cánh nhôm có quạt).`,
+
+  "2-23": `<b>• Công thức trao đổi nhiệt bình ngưng (Slide 93):</b> Δt_w = Q_k / (m_w · C_w).<br/>
+- Trong đó Q_k là nhiệt thải bình ngưng, C_w = 4,18 kJ/(kg·K) là nhiệt dung riêng của nước.<br/>
+- Khi Q_k không đổi, lưu lượng nước m_w nằm ở mẫu số nên nếu <b>m_w tăng thì Δt_w giảm</b> và ngược lại. Kinh nghiệm chọn Δt_w = 5 ÷ 8 K.`,
+
+  "2-24": `<b>• Đọc sơ đồ Slide 95:</b><br/>
+- Đường nước vào (t_W1) lắp van điện từ (ĐT) nối tiếp van điều chỉnh bằng tay (VT).<br/>
+- Đầu cảm nhiệt của rơle nhiệt độ (TC) đặt trên đường <b>nước ra (t_W2)</b>: khi nước ra nóng lên (tải tăng) → TC mở van ĐT cấp nước; khi nước ra nguội đi → TC đóng van ĐT.`,
+
+  "2-25": `<b>• Phương trình trao đổi nhiệt bình ngưng tuần hoàn (Slide 96):</b> Q_k = m_n · C_pn · Δt_n.<br/>
+- Do nhiệt dung riêng của nước C_pn không đổi, khi tải Q_k thay đổi muốn giữ p_k ổn định chỉ có 2 cách:<br/>
+1) Điều chỉnh <b>lưu lượng nước m_n</b> (nhảy cấp nhiều bơm hoặc biến tần bơm).<br/>
+2) Điều chỉnh <b>hiệu nhiệt độ nước Δt_n</b> (bypass nước hoặc đổi tốc độ quạt tháp giải nhiệt).`,
+
+  "2-26": `<b>• Khi nào cần Bypass nước tuần hoàn? (Slide 99):</b><br/>
+- Khi máy lạnh chỉ chạy <b>một phần tải</b> hoặc khi <b>độ ẩm không khí ngoài trời rất nhỏ</b> (không khí khô làm nước bay hơi mạnh trong tháp giải nhiệt → nước ra khỏi tháp bị lạnh sâu).<br/>
+- Nếu đưa thẳng nước quá lạnh đó vào bình ngưng sẽ làm tụt p_k → cần van 3 ngả bypass bớt nước nóng t_W2 quay lại bơm.`,
+
+  "2-27": `<b>• Điều chỉnh tốc độ quạt gió tháp giải nhiệt (Slide 100):</b><br/>
+- Để thay đổi lưu lượng gió qua tháp có thể dùng động cơ nhiều cặp cực cuộn dây riêng rẽ, động cơ Dahlander, biến tần...<br/>
+- Nhưng phương pháp <b>đơn giản nhất</b> (rẻ tiền, hay dùng nhất cho tháp nhỏ) là <b>đóng ngắt động cơ quạt (On-Off)</b> theo nhiệt độ nước hoặc áp suất ngưng tụ.`,
+
+  "2-28": `<b>• So sánh 2 cách điều chỉnh lưu lượng nước tuần hoàn (Slide 101–102):</b><br/>
+- <i>Điều chỉnh nhảy cấp:</i> dùng nhiều bơm (B1, B2, B3) đóng/ngắt theo bậc.<br/>
+- <i>Điều chỉnh liên tục:</i> lắp <b>biến tần (Inverter)</b> cho động cơ bơm nước để thay đổi vô cấp lưu lượng nước theo tín hiệu nhiệt độ/áp suất ngưng tụ.`,
+
+  "2-29": `<b>• Thông số kỹ thuật van ALCO cần nhớ (Slide 107):</b><br/>
+- Có 2 model chính: <b>HP8</b> (Q_k = 30,6 ÷ 47,5 kW) và <b>HP14</b> (Q_k = 80,9 ÷ 118,9 kW).<br/>
+- Khi hệ thống cần năng suất lớn hơn 1 van, giải pháp là <b>lắp đặt 2 van ALCO song song nhau</b> (tăng lưu lượng qua van).<br/>
+- Nhiệt độ môi trường tác động: dưới 32°C.`,
+
+  "2-30": `<b>• Thông số van Danfoss KVR (Slide 110):</b><br/>
+- Vị trí: Lắp giữa dàn ngưng và bình chứa, <b>càng gần dàn ngưng càng tốt</b> để đoạn ống giữa KVR và dàn ngưng ngập lỏng trước.<br/>
+- Nguyên lý: Làm việc phụ thuộc vào áp suất đầu vào; van <b>mở khi có hiệu áp = 0,33 bar</b>, và đóng lại nếu áp suất vào giảm xuống dưới giá trị đặt.`
+};
+
+
+Object.assign(DETAILED_EXPLANATIONS, {
+  // ================= ĐỀ 3 (3-1 đến 3-30) =================
+  "3-1": `<b>• Vì sao cấp lỏng theo độ quá nhiệt hơi hút phổ biến nhất? (Slide 121):</b><br/>
+1) Độ quá nhiệt (Δt_qn = t_h − t₀) phản ánh chính xác độ khô của hơi ra khỏi dàn bay hơi → đảm bảo hơi về máy nén là hơi khô, tránh va đập thủy lực.<br/>
+2) Rất dễ đo và xác định (chỉ cần cảm biến nhiệt độ hơi hút t_h so với nhiệt độ sôi t₀ ứng với áp suất bay hơi).`,
+
+  "3-2": `<b>• Mặt trái khi chọn độ quá nhiệt hơi hút quá cao (Slide 121, 123):</b><br/>
+- Nếu Δt_qn quá cao → hơi vào máy nén nóng → nhiệt độ cuối tầm nén tăng mạnh → <b>lão hóa dầu bôi trơn</b>.<br/>
+- Đồng thời phần chiều dài ống dàn bay hơi dùng để quá nhiệt hơi khô tăng lên (trao đổi nhiệt kém hơn sôi ẩm) → <b>hệ số truyền nhiệt k của dàn giảm mạnh</b>, giảm năng suất lạnh.`,
+
+  "3-3": `<b>• Thông số hình học của ống mao (Slide 124):</b><br/>
+- Đường kính trong rất nhỏ: <b>d = 0,2 ÷ 2 mm</b>.<br/>
+- Chiều dài: <b>l = 0,5 ÷ 5 m</b>.<br/>
+- Nhờ đường kính cực nhỏ và chiều dài lớn, tổn thất ma sát dọc đường làm giảm áp suất từ p_k xuống p₀ mà không cần chi tiết chuyển động nào.`,
+
+  "3-4": `<b>• Hư hỏng kinh điển của ống mao (Slide 125):</b><br/>
+- Do đường kính trong chỉ 0,2 ÷ 2 mm nên nếu hệ thống lạnh còn ẩm (hút chân không chưa kỹ), hơi nước sẽ đóng băng ngay trong lòng ống gây <b>tắc ẩm</b>.<br/>
+- <i>Dấu hiệu nhận biết ngoài thực tế:</i> Chỗ bị tắc trên ống mao sẽ xảy ra tiết lưu đột ngột nên thường bị <b>đọng sương / đóng tuyết cục bộ</b>. Ngoài ra ống mao còn dễ bị đập dẹp, gấp khúc khi vận chuyển.`,
+
+  "3-5": `<b>• Chu trình tự cân bằng của van tiết lưu nhiệt cân bằng trong (Slide 128):</b><br/>
+- Khi lỏng vào dàn quá nhiều → môi chất sôi đầy dàn → độ quá nhiệt hơi hút giảm → nhiệt độ bầu cảm giảm → áp suất p₁ trên màng giảm.<br/>
+- Lực đẩy xuống (p₁) nhỏ hơn tổng lực đẩy lên (p₀ + lực lò xo) → <b>màng đàn hồi bị kéo lên trên, kéo kim van khép bớt cửa thoát</b> → giảm lượng lỏng cấp vào dàn.`,
+
+  "3-6": `<b>• Nguyên tắc điều khiển của van tiết lưu điện tử EEV (Slide 134, 138–139):</b><br/>
+- Bộ xử lý điện tử nhận đồng thời <b>2 tín hiệu</b> tại đường hút ra khỏi dàn bay hơi:<br/>
+1) <i>Cảm biến áp suất hút (Pressure Transducer)</i> → quy đổi ra nhiệt độ bay hơi bão hòa t₀.<br/>
+2) <i>Cảm biến nhiệt độ hơi hút (Temperature Sensor)</i> → đo t_h.<br/>
+- Bộ xử lý tính ngay Δt_qn = t_h − t₀ và xuất lệnh đóng/mở van cực kỳ chính xác.`,
+
+  "3-7": `<b>• Hai loại cơ cấu chấp hành của van tiết lưu điện tử (Slide 134–137):</b><br/>
+1) <i>Động cơ bước (Step motor):</i> bộ điều khiển phát xung cho động cơ quay thuận/ngược qua bánh răng/thanh răng để nâng hạ kim van vô cấp.<br/>
+2) <i>Tín hiệu xung (PWM Solenoid):</i> cấu tạo giống van điện từ đóng/mở On-Off liên tục theo tỷ lệ thời gian mở/đóng trong mỗi chu kỳ xung.`,
+
+  "3-8": `<b>• Cách tính nhanh van tiết lưu điện tử kiểu xung PWM (Slide 136):</b><br/>
+- Thời gian mở = (% lưu lượng yêu cầu) × (Bề rộng chu kỳ xung) = 60% × 10s = <b>6 giây</b>.<br/>
+- Thời gian đóng = Chu kỳ xung − Thời gian mở = 10s − 6s = <b>4 giây</b>.<br/>
+- Lưu lượng trung bình đi qua van tỷ lệ thuận với tỷ lệ thời gian mở (Duty cycle).`,
+
+  "3-9": `<b>• Quy luật dịch chuyển điểm MOP khi chỉnh vít quá nhiệt (Slide 141–142):</b><br/>
+- Điểm MOP (Max. Operating Pressure) là áp suất tối đa mà tại đó toàn bộ môi chất nạp trong bầu cảm đã bay hơi hết → áp suất p₁ không thể tăng thêm nữa → van đóng lại không cho p₀ tăng cao gây quá tải máy nén.<br/>
+- Khi vặn vít <b>tăng độ quá nhiệt</b> (tăng lực nén lò xo đẩy lên) thì <b>điểm MOP giảm xuống</b>, và ngược lại giảm độ quá nhiệt thì MOP tăng lên.`,
+
+  "3-10": `<b>• Ý nghĩa từng thành phần tổn thất trong công thức Δp (Slide 142–143):</b><br/>
+- Δp₁: tổn thất ma sát trên đường ống lỏng từ bình chứa đến trước VTL.<br/>
+- Δp₂: tổn thất cục bộ qua phin sấy lọc, mắt gas, van chặn, tê, cút.<br/>
+- <b>Δp₃: tổn thất thủy tĩnh ở đường dẫn lỏng đứng đi từ dưới lên</b> (khi dàn bay hơi đặt cao hơn bình chứa một độ cao Δh, tra Bảng 10.4).<br/>
+- Δp₄: đầu chia lỏng (≈ 0,5 bar); Δp₅: ống góp chia lỏng (≈ 0,5 bar).`,
+
+  "3-11": `<b>• Giá trị kinh nghiệm cần nhớ khi làm bài tập (Slide 143, 146):</b><br/>
+- Tổn thất áp suất ở đầu chia lỏng: <b>Δp₄ ≈ 0,5 bar</b>.<br/>
+- Tổn thất áp suất ở ống góp chia lỏng: <b>Δp₅ ≈ 0,5 bar</b>.<br/>
+- Hai giá trị này thường không ghi sẵn trong đề bài (như Ví dụ Slide 145–146) mà sinh viên phải tự nhớ cộng vào khi dàn lạnh có nhiều đơn nguyên!`,
+
+  "3-12": `<b>• Điều kiện tiêu chuẩn của Bảng chọn van Danfoss (Slide 144, 147):</b><br/>
+- Toàn bộ bảng năng suất lạnh (Bảng 10.5) được nhà sản xuất lập ở điều kiện chuẩn có độ quá lạnh lỏng trước van tiết lưu bằng <b>Δt_ql = 4 K</b> (ứng với hệ số hiệu chỉnh = 1,00).<br/>
+- Nếu thực tế Δt_ql > 4 K thì năng suất lạnh của cùng 1 van sẽ tăng lên, nên phải hiệu chỉnh trước khi tra bảng.`,
+
+  "3-13": `<b>• Bẫy dễ sai nhất khi làm bài tập chọn van tiết lưu (Slide 147–148):</b><br/>
+- Khi độ quá lạnh lỏng lớn hơn 4 K (ví dụ 10 K có k_hc = 1,08), lỏng vào van lạnh hơn nên mỗi kg môi chất sinh lạnh nhiều hơn → ta chỉ cần chọn van có cỡ nhỏ hơn một chút.<br/>
+- Do đó công thức đúng là <b>CHIA</b> cho hệ số hiệu chỉnh: Q₀tt = Q₀ / k_hc = 9,5 / 1,08 ≈ <b>8,80 kW</b> (rất nhiều bạn nhầm sang nhân 9,5 × 1,08 là sai!).`,
+
+  "3-14": `<b>• Đọc sơ đồ cấp lỏng BBH Freon sôi ngoài ống (Slide 162):</b><br/>
+- Hơi ra khỏi bình bay hơi đi qua <b>bình hồi nhiệt (6)</b> để trao đổi nhiệt với lỏng nóng đến.<br/>
+- Đầu cảm nhiệt (3) của rơle hiệu nhiệt độ (TDC) gắn trên bình hồi nhiệt.<br/>
+- <i>Ưu điểm:</i> có thể chỉnh độ quá nhiệt tùy ý chỉ bằng cách di chuyển đầu cảm biến đến các vị trí khác nhau trên bình hồi nhiệt. <i>Nhược điểm:</i> chịu ảnh hưởng lớn khi phụ tải thay đổi.`,
+
+  "3-15": `<b>• Chọn van tiết lưu cho bình bay hơi môi chất sôi TRONG ống (Slide 163):</b><br/>
+- Bình bay hơi sôi trong ống (kiểu khô/chiller Freon) có khối lượng môi chất nhỏ gần giống dàn bay hơi nên dùng được van tiết lưu nhiệt.<br/>
+- Vì ống dài, nhiều pass nên <b>trở kháng thủy lực (tổn thất áp suất) của bình lớn</b> → bắt buộc chọn <b>van tiết lưu nhiệt cân bằng ngoài</b>.`,
+
+  "3-16": `<b>• Dàn bay hơi Freon cỡ lớn (Slide 167–168):</b><br/>
+- Dàn lớn có tổn thất áp suất cao (100 ÷ 200 kPa) nên dùng VTL cân bằng ngoài.<br/>
+- Đồng thời dàn lớn gồm nhiều mạch ống song song; nếu chỉ nối chữ T bình thường lỏng sẽ chảy không đều vào các mạch → phải lắp <b>Đầu chia lỏng (Distributor)</b> ngay sau VTL để chia đều lỏng + hơi vào mọi nhánh ống.`,
+
+  "3-17": `<b>• Cấu tạo rơle mức lỏng kiểu công tắc từ (Slide 160–161):</b><br/>
+- Phao nổi có gắn <b>nam châm vĩnh cửu</b> trượt lên xuống theo mức lỏng.<br/>
+- Bên trong trục dẫn hướng bọc kín (cách ly hoàn toàn với môi chất lạnh áp suất cao) đặt công tắc lưỡi gà từ tính (Magnetic Reed Switch). Khi nam châm đến gần, từ trường hút 2 lá tiếp điểm đóng lại.`,
+
+  "3-18": `<b>• Nguyên lý & nhược điểm của sơ đồ cấp lỏng nhờ CỘT LỎNG (Slide 170):</b><br/>
+- Lỏng từ bình tách lỏng (5) tự chảy xuống các dàn lạnh nhờ chênh lệch cột áp thủy tĩnh ΔH (trọng lực).<br/>
+- Do đó <b>bình tách lỏng bắt buộc phải đặt cao hơn tất cả các dàn lạnh</b>, và để phân phối lỏng đồng đều giữa các dàn thì <b>các dàn lạnh cần bố trí ở cùng độ cao</b>.`,
+
+  "3-19": `<b>• Phân biệt 2 rơle hiệu nhiệt độ trong sơ đồ bảo vệ BBH Freon (Slide 175–176):</b><br/>
+- <b>Rơle hiệu nhiệt độ (2):</b> làm nhiệm vụ điều chỉnh vận hành bình thường — đóng/ngắt van điện từ (1) để cấp lỏng cho BBH.<br/>
+- <b>Rơle hiệu nhiệt độ (7):</b> làm nhiệm vụ <b>bảo vệ tràn lỏng</b> — khi lỏng tràn ra khỏi bình làm giảm mạnh độ quá nhiệt, rơle (7) vừa gửi tín hiệu về CAT ngắt máy nén, vừa ngắt van điện từ ngừng cấp lỏng.`,
+
+  "3-20": `<b>• Bảo vệ liên động (LĐ) trong hệ thống dàn bay hơi NH₃ (Slide 179–180):</b><br/>
+- Rơle mức lỏng LC vừa cấp lỏng (mở VĐT 1) vừa báo tràn lỏng về CAT.<br/>
+- Tuy nhiên, nếu máy nén đang dừng mà VĐT 1 vẫn mở thì lỏng sẽ tiếp tục tràn đầy vào bình tách lỏng → bắt buộc có <b>bảo vệ liên động (LĐ) với máy nén</b>: khi máy nén dừng, van điện từ ngắt ngay không phụ thuộc vào LC.`,
+
+  "3-21": `<b>• 3 nguyên nhân gây đóng băng chất tải lạnh trong BBH ống vỏ (Slide 182):</b><br/>
+1) Nhiệt độ sôi môi chất t₀ giảm quá thấp so với nhiệt độ đóng băng của nước/nước muối.<br/>
+2) Bơm chất tải lạnh trục trặc, lưu lượng chảy qua ống quá ít.<br/>
+3) Ống trao đổi nhiệt bị tắc bẩn.<br/>
+- Áp suất ngưng tụ tăng cao không phải là nguyên nhân gây đóng băng trong bình bay hơi.`,
+
+  "3-22": `<b>• Hậu quả nghiêm trọng khi đóng băng chất tải lạnh (Slide 182):</b><br/>
+- Nước/chất tải lạnh khi đóng băng sẽ giãn nở thể tích mạnh làm <b>nổ/vỡ ống trao đổi nhiệt</b> bên trong bình bay hơi.<br/>
+- Hậu quả kép: xì hở mất sạch môi chất lạnh, đồng thời nước hoặc nước muối tràn ngược vào vòng tuần hoàn lạnh gây ăn mòn, phá hủy hoàn toàn máy nén và hệ thống.`,
+
+  "3-23": `<b>• Biện pháp bảo vệ chống đóng băng tốt nhất (Slide 183):</b><br/>
+- Nhiệt độ chất tải lạnh không thể xuống thấp hơn nhiệt độ sôi t₀ của môi chất.<br/>
+- Do đó cách bảo vệ tốt nhất là <b>khống chế nhiệt độ sôi t₀</b> (dùng rơle nhiệt độ TC đưa về CAT) hoặc <b>khống chế áp suất sôi p₀</b> (dùng rơle áp suất PC đưa về CAT — vì với môi chất lạnh, p₀ và t₀ tương ứng 1-1).`,
+
+  "3-24": `<b>• Phân biệt máy lạnh trực tiếp và gián tiếp (Slide 186):</b><br/>
+- <i>Máy lạnh trực tiếp:</i> môi chất sôi trong dàn bay hơi làm lạnh trực tiếp không khí buồng lạnh (như điều hòa cục bộ, kho lạnh DX).<br/>
+- <i>Máy lạnh gián tiếp:</i> môi chất làm lạnh chất tải lạnh trung gian (nước, nước muối, glycol) trong bình bay hơi (Chiller), rồi bơm chất tải lạnh đó đi làm lạnh các buồng qua FCU/AHU/dàn lạnh.`,
+
+  "3-25": `<b>• Yêu cầu tự động hóa của buồng lạnh (Slide 186):</b><br/>
+- Yêu cầu hàng đầu và chủ yếu nhất của mọi buồng lạnh bảo quản là <b>nhiệt độ buồng</b>.<br/>
+- Sau đó tùy loại hàng hóa (rau quả, kho bảo quản đặc biệt, phòng điều hòa) mới có thêm yêu cầu về <b>độ ẩm</b>, sự <b>hòa trộn không khí tươi</b>, tốc độ gió...`,
+
+  "3-26": `<b>• Cấu tạo đường cấp lỏng máy làm lạnh chất tải lạnh NH₃ (Slide 187–188):</b><br/>
+- Với hệ NH₃ kiểu ngập sôi ngoài ống, người ta dùng <b>van điện từ (1)</b> đóng/ngắt theo tín hiệu rơle mức lỏng LC, lắp ngay trước <b>van tiết lưu tay (2)</b> (chỉnh sẵn độ mở phù hợp để tiết lưu giảm áp suất vào bình bay hơi).`,
+
+  "3-27": `<b>• Máy lạnh tổ hợp nhiều máy nén (Slide 193):</b><br/>
+- Ví dụ điển hình trong giáo trình là Liquid Chiller Carrier 30HK100–120: lắp từ <b>2 đến 8 máy nén</b>, chia thành <b>2 chu trình lạnh (CT1, CT2) riêng biệt</b> (có thể không giống nhau về năng suất) → vừa dễ điều chỉnh tải nhiều bậc, vừa đảm bảo nếu 1 chu trình sự cố thì chu trình kia vẫn chạy dự phòng được.`,
+
+  "3-28": `<b>• Đọc sơ đồ Chiller tiết lưu đường hút (Slide 194):</b><br/>
+- Giữa bình bay hơi (áp suất p₀) và đầu hút máy nén (áp suất p_h) lắp thêm <b>van ổn áp (3)</b>.<br/>
+- Van nhận tín hiệu điều khiển theo nhiệt độ chất tải lạnh ra (t_l2) để bóp tiết lưu hơi hút khi tải giảm, giúp điều chỉnh năng suất lạnh liên tục mà máy nén không phải đóng ngắt liên tục.`,
+
+  "3-29": `<b>• Hệ thống nhiều buồng lạnh XẤP XỈ nhiệt độ (Slide 196):</b><br/>
+- Vì các buồng có nhiệt độ gần giống nhau nên dùng chung 1 áp suất bay hơi p₀, không cần van điều áp bay hơi EVR.<br/>
+- Để điều khiển nhiệt độ độc lập từng buồng, mỗi nhánh dàn lạnh lắp riêng <b>1 van điện từ (SV1, SV2)</b> đóng/ngắt theo nhiệt độ phòng đó và <b>1 van tiết lưu nhiệt (TXV1, TXV2)</b>.`,
+
+  "3-30": `<b>• Vai trò van 1 chiều (CV7) ở buồng đông −20°C (Slide 198):</b><br/>
+- Buồng đông (−20°C) có áp suất bay hơi thấp nhất, còn buồng mát (+2°C, +17°C) có áp suất cao hơn.<br/>
+- Khi buồng đông đủ lạnh và đóng van điện từ, nếu không có <b>van 1 chiều</b> ở đầu ra đường hút dàn đông thì hơi áp suất cao từ các buồng mát sẽ tràn ngược vào dàn đông (đang rất lạnh −20°C) và ngưng tụ thành lỏng gây ngập dàn đông!`,
+
+  // ================= ĐỀ 4 (4-1 đến 4-30) =================
+  "4-1": `<b>• Thứ tự chuẩn của mạch động lực máy nén:</b><br/>
+Nguồn điện → <b>Aptomat (CB)</b> (đóng cắt & bảo vệ ngắn mạch) → <b>Tiếp điểm chính thường mở Contactor (K)</b> (đóng cắt tự động) → <b>Phần tử nhiệt Rơle nhiệt (Thr)</b> (giám sát dòng quá tải) → <b>Động cơ máy nén (M)</b>.<br/>
+- Mọi nút nhấn, đèn báo, rơle áp suất chỉ nằm ở mạch điều khiển, KHÔNG lắp trên mạch động lực.`,
+
+  "4-2": `<b>• Quy ước chân tiếp điểm chuẩn quốc tế trên Rơle nhiệt (Slide 70 – LS MT-32):</b><br/>
+- Cặp <b>95–96 là thường đóng (NC):</b> mắc nối tiếp trong nhánh cuộn hút contactor K. Khi động cơ quá tải, thanh lưỡng kim uốn cong đẩy 95–96 mở ra → cắt điện cuộn K → dừng máy nén.<br/>
+- Cặp <b>97–98 là thường mở (NO):</b> khi quá tải sẽ đóng lại để cấp điện bật sáng đèn báo sự cố quá tải.`,
+
+  "4-3": `<b>• Nguyên lý mạch tự giữ (duy trì):</b><br/>
+- Nút nhấn ON là nút nhả (nhấn thì đóng, thả tay ra là tự mở lại). Nếu không có tiếp điểm tự giữ, thả tay khỏi nút ON là máy nén tắt ngay.<br/>
+- Giải pháp: Mắc <b>1 tiếp điểm phụ thường mở (NO) của chính contactor đó song song với nút ON</b>. Khi nhấn ON → cuộn K có điện → tiếp điểm phụ K đóng lại "khóa" dòng điện duy trì; chỉ khi nhấn OFF (NC) cắt mạch thì K mới nhả.`,
+
+  "4-4": `<b>• Trình tự chuẩn của mạch rút gas (Pump-down – Slide 32 & Bài 2 ĐC):</b><br/>
+1) Buồng lạnh đủ lạnh → rơle nhiệt độ <b>TC mở</b> → cắt điện <b>van điện từ SV</b> (ngừng cấp lỏng vào dàn).<br/>
+2) Máy nén vẫn tiếp tục chạy để hút toàn bộ gas còn sót trong dàn lạnh về bình chứa cao áp.<br/>
+3) Áp suất đường hút tụt xuống ngưỡng cài đặt → rơle áp suất thấp <b>LP mở</b> → ngắt contactor dừng máy nén.<br/>
+<i>(Lưu ý: đề cương cũ Bài 2 viết nhầm TC là áp suất đầu đẩy — bản chất TC là rơle nhiệt độ buồng lạnh!).</i>`,
+
+  "4-5": `<b>• Nguyên lý mạch Chuỗi An Toàn (CAT – Bài 12 ĐC):</b><br/>
+- Để đảm bảo <i>bất kỳ 1 sự cố nào</i> (quá áp HP, thấp áp LP, mất áp dầu OP, quá tải Thr) cũng lập tức dừng được máy nén, tất cả các tiếp điểm <b>thường đóng (NC)</b> của chúng phải mắc <b>NỐI TIẾP</b> nhau trên nhánh cấp nguồn cho cuộn hút K1.<br/>
+- Nếu mắc song song thì 1 rơle mở ra, điện vẫn đi qua các rơle còn lại làm máy nén không dừng được!`,
+
+  "4-6": `<b>• Cách đấu đèn báo sự cố riêng biệt (Bài 12 ĐC):</b><br/>
+- Mỗi rơle bảo vệ có 1 cặp tiếp điểm chuyển đổi (1 NC + 1 NO).<br/>
+- Tiếp điểm <b>NC</b> đưa vào chuỗi an toàn mắc nối tiếp để ngắt máy nén.<br/>
+- Tiếp điểm <b>NO</b> tách riêng từng nhánh mắc nối tiếp với đèn báo tương ứng (Đ_HP, Đ_LP, Đ_OP, Đ_Thr). Khi thiết bị nào nhảy lỗi, tiếp điểm NO của nó đóng lại sáng đúng đèn đó để thợ sửa biết chính xác lỗi gì.`,
+
+  "4-7": `<b>• Cách thiết kế mạch trễ 3 phút (Bài 8 ĐC):</b><br/>
+- Nhấn nút khởi động S → cấp điện ngay cho 3 nhánh song song: <b>K2 (Bơm nước)</b>, <b>K3 (Quạt tháp)</b> và cuộn dây <b>Rơle thời gian đóng chậm (On-delay Timer)</b> cài đặt 3 phút.<br/>
+- Sau đúng 3 phút, <b>tiếp điểm thường mở đóng chậm</b> của Timer đóng lại, cấp điện cho cuộn hút <b>K1 (Máy nén)</b> khởi động.`,
+
+  "4-8": `<b>• Ý nghĩa thực tế của việc chạy bơm & quạt tháp trước máy nén:</b><br/>
+- Nếu máy nén chạy trước khi có nước giải nhiệt tuần hoàn qua bình ngưng, hơi nóng đẩy vào bình ngưng không được giải nhiệt sẽ làm áp suất ngưng tụ tăng vọt chỉ trong vài chục giây → nhảy rơle áp suất cao HPC dừng máy.<br/>
+- Chạy bơm & quạt trước 3 phút giúp ổn định lưu lượng nước và gió giải nhiệt sẵn sàng.`,
+
+  "4-9": `<b>• Bảo vệ quá tải cho hệ nhiều bơm song song (Bài 4 ĐC):</b><br/>
+- Ba động cơ bơm M1, M2, M3 chạy độc lập theo từng bậc tải nên phải có 3 contactor riêng (K1, K2, K3) và <b>3 rơle nhiệt riêng (Thr1, Thr2, Thr3)</b>.<br/>
+- Tiếp điểm 95–96 (NC) của Thr nào chỉ mắc nối tiếp vào cuộn hút K của bơm đó để nếu 1 bơm bị kẹt/quá tải thì chỉ ngắt bơm đó, không làm chết các bơm còn lại.`,
+
+  "4-10": `<b>• Tác dụng của Van 1 chiều (V) trên đường đẩy bơm song song (Slide 101):</b><br/>
+- Khi bơm B1 đang chạy đẩy nước vào ống góp chung, còn bơm B2 và B3 đang dừng, áp suất cao trên ống góp sẽ ép nước chảy ngược qua cánh bơm B2, B3 quay về bể hút (làm mất lưu lượng qua bình ngưng và quay ngược cánh bơm).<br/>
+- Lắp <b>van 1 chiều (V)</b> sau mỗi bơm sẽ chặn hoàn toàn dòng chảy ngược này.`,
+
+  "4-11": `<b>• Xử lý sự cố tràn lỏng bình bay hơi NH₃ (Slide 173–174 & Bài 6, 11 ĐC):</b><br/>
+- Khi mức lỏng vượt ngưỡng nguy hiểm (LC₂ tác động), nguy cơ lỏng cuốn về gây va đập thủy lực máy nén là cực cao.<br/>
+- Do đó mạch bảo vệ phải thực hiện đồng thời 3 việc: (1) Gửi tín hiệu về chuỗi an toàn ngắt K1 dừng máy nén; (2) Ngắt van điện từ SV ngừng cấp lỏng; (3) Bật sáng đèn báo sự cố tràn lỏng.`,
+
+  "4-12": `<b>• Phân nhiệm thiết bị trong mạch cấp lỏng bơm tuần hoàn 3 dàn (Slide 172 & Bài 9 ĐC):</b><br/>
+- <b>Rơle mức lỏng LC:</b> giám sát mức dịch trong bình chứa tuần hoàn → đóng/ngắt van điện từ tổng (SV) cấp lỏng vào bình.<br/>
+- <b>Các rơle nhiệt độ buồng (T1, T2, T3):</b> giám sát nhiệt độ từng kho lạnh → đóng/ngắt van điện từ riêng (SV2, SV3, SV4) cấp lỏng từ bơm tuần hoàn vào từng dàn lạnh tương ứng.`,
+
+  "4-13": `<b>• Nguyên lý làm việc của Contactor (Khởi động từ):</b><br/>
+- Chân A1–A2 là cuộn dây nam châm điện; các tiếp điểm động lực (1–2, 3–4, 5–6) là tiếp điểm <b>thường mở (NO)</b>.<br/>
+- Khi A1–A2 có điện → lực từ hút lõi thép kéo các tiếp điểm chính đóng lại cấp nguồn cho động cơ. Khi A1–A2 mất điện → lò xo phản lực đẩy các tiếp điểm chính <b>mở ra</b> cắt điện dừng động cơ.`,
+
+  "4-14": `<b>• Đọc sơ đồ Chiller Freon sôi trong ống chạy On-Off (Slide 189–190):</b><br/>
+- Đầu cảm biến rơle nhiệt độ TC đặt trên đường ra chất tải lạnh (t_l2).<br/>
+- Khi t_l2 đạt nhiệt độ lạnh yêu cầu → TC mở tiếp điểm, ngắt đồng thời <b>máy nén (MN)</b> và <b>van điện từ (1)</b> lắp trước van tiết lưu để ngừng cấp lỏng, tránh lỏng tràn vào bình bay hơi trong thời gian máy dừng.`,
+
+  "4-15": `<b>• Vì sao rơle hiệu áp suất dầu BẮT BUỘC có bộ trễ thời gian? (Slide 77–78):</b><br/>
+- Khi máy nén chưa chạy, bơm dầu (gắn đồng trục với trục khuỷu) chưa quay nên p_oil = p₀ → hiệu áp ΔP_oil = 0.<br/>
+- Lúc vừa bấm khởi động, bơm dầu cần vài chục giây để bơm đầy đường dầu và đạt đủ áp suất. Bộ trễ nhiệt (thường đặt 60–90 giây) cho phép máy nén chạy tạm trong thời gian này; nếu hết 60s mà ΔP_oil vẫn chưa đạt ngưỡng, thanh lưỡng kim gia nhiệt mới nhảy cắt mạch dừng máy nén.`,
+
+  "4-16": `<b>• Bộ 4 ký hiệu quốc tế cơ bản cần thuộc lòng:</b><br/>
+- <b>TC</b> = Temperature Controller (Rơle nhiệt độ).<br/>
+- <b>PC</b> = Pressure Controller (Rơle áp suất).<br/>
+- <b>LC</b> = Level Controller (Rơle mức lỏng).<br/>
+- <b>PDC</b> = Pressure Differential Controller (Rơle hiệu áp suất, thường dùng cho hiệu áp dầu).`,
+
+  "4-17": `<b>• Bộ 4 ký hiệu thiết bị lạnh thường gặp trong đề thi:</b><br/>
+- <b>SV</b> = Solenoid Valve (Van điện từ, tiếng Việt hay ký hiệu ĐT).<br/>
+- <b>TXV</b> = Thermostatic Expansion Valve (Van tiết lưu nhiệt, hay ký hiệu VTL).<br/>
+- <b>HPC</b> = High Pressure Control (Rơle bảo vệ áp suất cao).<br/>
+- <b>LPC</b> = Low Pressure Control (Rơle bảo vệ áp suất thấp).`,
+
+  "4-18": `<b>• Đọc sơ đồ mạch điện quạt dàn ngưng gió (Slide 117):</b><br/>
+- Động cơ quạt 3 pha M nhận nguồn qua tiếp điểm chính của contactor C₁ và phần tử nhiệt e₁.<br/>
+- Tiếp điểm thường đóng của rơle nhiệt e₁ mắc <b>nối tiếp</b> với tiếp điểm rơle nhiệt độ T và cuộn hút C₁ trong mạch điều khiển → khi quạt quá tải, e₁ mở cắt điện C₁ dừng quạt.`,
+
+  "4-19": `<b>• Đọc sơ đồ mạch điện động cơ Dahlander 2 tốc độ (Slide 60–61):</b><br/>
+- <b>Tốc độ thấp (đấu Tam giác Δ):</b> chỉ đóng contactor <b>K1</b> cấp nguồn vào 1U, 1V, 1W (để hở 2U, 2V, 2W).<br/>
+- <b>Tốc độ cao (đấu Sao kép YY):</b> ngắt K1, đóng <b>K2</b> (nối chụm 1U–1V–1W làm điểm sao) và <b>K3</b> (cấp nguồn vào 2U, 2V, 2W).<br/>
+- Bắt buộc có khóa chéo giữa K1 và (K2, K3) để tránh ngắn mạch 3 pha.`,
+
+  "4-20": `<b>• Quy chuẩn kỹ thuật lắp bầu cảm nhiệt van tiết lưu (Slide 131 – Hình Ad0-0003):</b><br/>
+- Với ống hút nằm ngang, đáy ống (vị trí 6 giờ) thường có lớp dầu bôi trơn hoặc lỏng dư chảy dọc theo đáy ống; đỉnh ống (12 giờ) truyền nhiệt kém hơn.<br/>
+- Vì vậy bầu cảm nhiệt phải được kẹp chặt ở vị trí góc <b>1 giờ đến 4 giờ</b> (hoặc đối xứng 8 giờ – 11 giờ) và bọc cách nhiệt kỹ để đo đúng nhiệt độ hơi hút.`,
+
+  "4-21": `<b>• Thứ tự lắp bầu cảm và ống cân bằng ngoài (Slide 131 – Hình Ad0-0002):</b><br/>
+- Dọc theo chiều hơi đi ra khỏi dàn bay hơi về máy nén: <b>Bầu cảm nhiệt lắp TRƯỚC (gần dàn hơn)</b>, <b>điểm trích ống cân bằng ngoài lắp SAU (về phía máy nén)</b>.<br/>
+- <i>Lý do:</i> Trong thực tế có thể có một lượng nhỏ lỏng lạnh rò nhẹ qua ty van đi theo ống cân bằng ngoài ra đường hút; nếu lắp ống cân bằng trước bầu cảm sẽ làm bầu cảm bị làm lạnh giả, đo sai độ quá nhiệt!`,
+
+  "4-22": `<b>• Đọc đồ thị quan hệ k và Δt_qn (Slide 123):</b><br/>
+- Hệ số truyền nhiệt sôi (môi chất 2 pha lỏng–hơi) lớn hơn rất nhiều so với hệ số truyền nhiệt đối lưu của hơi khô.<br/>
+- Khi tăng độ quá nhiệt Δt_qn từ 2 K lên 10 K, vùng ống chứa hơi khô chiếm diện tích ngày càng lớn → <b>hệ số truyền nhiệt trung bình k giảm mạnh</b> (từ ~18 xuống ~9 W/m²K).`,
+
+  "4-23": `<b>• Phối hợp áp suất của cặp van Danfoss KVR + NRD (Slide 114):</b><br/>
+- Van KVR giữ áp suất trong dàn ngưng p_k ở mức cài đặt; van NRD chỉ mở khi p_đẩy − p_bình_chứa = 0,5 ÷ 1 bar.<br/>
+- Nhờ chênh áp dương này, <b>áp suất dàn ngưng luôn lớn hơn áp suất bình chứa một chút</b>, giúp lỏng ngưng tụ luôn tự chảy dễ dàng về bình chứa ngay cả khi ống dẫn lỏng lắp phía dưới bình chứa.`,
+
+  "4-24": `<b>• So sánh Inverter vs Non-Inverter (Slide 22–23):</b><br/>
+- <i>Máy không Inverter (On-Off):</i> chạy hết công suất cho đến khi lạnh quá rồi tắt hẳn, đợi phòng nóng quá lại khởi động lại → dao động nhiệt lớn, tốn dòng khởi động.<br/>
+- <i>Máy Inverter:</i> chạy tốc độ cao làm lạnh phòng nhanh lúc đầu, sau đó giảm dần tần số chạy liên tục khớp đúng tải nhiệt → <b>chênh lệch nhiệt độ rất ít, dễ chịu và tiết kiệm điện</b>.`,
+
+  "4-25": `<b>• Phân tích đồ thị bài toán tối ưu bình ngưng nước 1 lần (Slide 90–92):</b><br/>
+- Khi tăng lưu lượng nước m_w → p_k giảm → công nén giảm → <b>chi phí điện G_đ giảm dần</b>.<br/>
+- Nhưng <b>chi phí nước G_w = g_w · m_w tăng tuyến tính</b> theo m_w.<br/>
+- Cộng hai đường lại được đường tổng chi phí G_t = G_đ + G_w có dạng hình chữ U → nếu tăng m_w quá lớn vượt qua điểm tối ưu, tiền nước tăng vọt làm G_t tăng mạnh.`,
+
+  "4-26": `<b>• Đọc bảng điều khiển con trượt máy nén trục vít (Slide 68):</b><br/>
+- Máy nén trục vít dùng 4 van điện từ thủy lực (CR1, CR2, CR3, CR4) cấp/xả dầu vào buồng piston dịch chuyển con trượt (7).<br/>
+- Tùy tổ hợp đóng/mở 4 van sẽ dừng con trượt ở các nấc cố định: <b>Start/Stop (khởi động không tải), 25%, 50%, 75%, 100%</b>.`,
+
+  "4-27": `<b>• Quy tắc chọn cỡ van tiết lưu từ bảng catalog Danfoss (Slide 150):</b><br/>
+- Với Ví dụ 10.4: yêu cầu Q₀ = 9 kW tại t₀ = −10°C, Δp = 8,3 bar. Tra bảng dòng TX2/TEX 2-2.3 (orifice 04): tại Δp = 8 bar được 9,5 kW; tại Δp = 10 bar được 10,1 kW → nội suy tại 8,3 bar được <b>9,6 kW</b>.<br/>
+- Giá trị 9,6 kW lớn hơn yêu cầu 9 kW khoảng 6,7% (nằm gọn trong giới hạn dự phòng ~20% cho phép) → <b>chọn van TEX 2–2.3 là hợp lý</b>.`,
+
+  "4-28": `<b>• Áp dụng công thức tốc độ động cơ không đồng bộ (Slide 62):</b><br/>
+- n = (60 · f / p) · (1 − s) = (3000 / p) · (1 − s).<br/>
+- Thay f = 50 Hz, p = 1 cặp cực, s = 6% = 0,06:<br/>
+n = (3000 / 1) × (1 − 0,06) = 3000 × 0,94 = <b>2820 vòng/phút</b>.`,
+
+  "4-29": `<b>• Nguyên tắc bình thông nhau cho rơle mức lỏng LC (Slide 155, 169, 173):</b><br/>
+- Buồng phao LC lắp bên ngoài bình tách lỏng/bình bay hơi phải được nối bằng <b>2 ống</b>: <b>ống cân bằng hơi (trên)</b> và <b>ống cân bằng lỏng (dưới)</b>.<br/>
+- Nhờ cân bằng áp suất phía trên và thông lỏng phía dưới, mực chất lỏng trong buồng phao luôn phản ánh chính xác mực lỏng thực tế bên trong bình.`,
+
+  "4-30": `<b>• Đặc điểm quan trọng cần nhớ của Van phao CAO ÁP (Slide 156):</b><br/>
+- Van phao cao áp đặt phía sau bình ngưng (tại BCCA): hễ có lỏng ngưng tụ chảy về làm phao nổi lên là van mở xả sang bình bay hơi ngay (gần như không tích trữ lỏng ở phía cao áp).<br/>
+- Do toàn bộ lỏng đều dồn sang bình bay hơi nên <b>lượng môi chất nạp vào hệ thống phải tính toán rất chính xác</b>: nạp thiếu sẽ thiếu dịch ở TBBH, nạp thừa sẽ gây tràn lỏng về máy nén!`
+});
+
+</script>
+  <script>
     const STORAGE_KEY = "haui_tdh_htl_quiz_v2";
     const KEYS = ["A", "B", "C", "D"];
 
@@ -2532,11 +3062,16 @@ const QUESTION_DIAGRAMS = {
           const ok = chosen !== undefined && q.opts[chosen]?.isCorrect;
           exp.classList.add("show", ok ? "ok" : "bad");
           const correctKey = KEYS[q.opts.findIndex(o => o.isCorrect)];
+          const detailHtml = (typeof DETAILED_EXPLANATIONS !== "undefined" && DETAILED_EXPLANATIONS[q.id])
+            ? DETAILED_EXPLANATIONS[q.id]
+            : q.exp;
           exp.innerHTML = `
-            <strong>${ok ? "✓ Chính xác!" : (chosen === undefined ? "⚠ Chưa trả lời" : "✗ Chưa đúng")}</strong>
-            – Đáp án đúng: <strong>${correctKey}</strong>.<br/>
-            ${q.exp}
-            <div class="slide-ref">Tham chiếu: ${q.ref}</div>
+            <div class="explain-head">
+              <strong>${ok ? "✓ Chính xác!" : (chosen === undefined ? "⚠ Chưa trả lời" : "✗ Chưa đúng")}</strong>
+              – Đáp án đúng: <strong>${correctKey}</strong>
+            </div>
+            <div class="explain-body">${detailHtml}</div>
+            <div class="slide-ref">📖 Tham chiếu: ${q.ref}</div>
           `;
         }
         card.appendChild(exp);
